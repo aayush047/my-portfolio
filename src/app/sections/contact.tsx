@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,9 +16,10 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
+import { sendContactEmail } from "@/ai/flows/send-contact-email";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -27,6 +29,7 @@ const formSchema = z.object({
 
 export function Contact() {
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -37,13 +40,29 @@ export function Contact() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: "Message Sent!",
-      description: "Thanks for reaching out. I'll get back to you soon.",
-    });
-    form.reset();
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    try {
+      const result = await sendContactEmail(values);
+      if (result.success) {
+        toast({
+          title: "Message Sent! ✅",
+          description: "Thanks for reaching out. I'll get back to you soon.",
+        });
+        form.reset();
+      } else {
+        throw new Error("Flow returned success: false");
+      }
+    } catch (error) {
+      console.error("Failed to send email:", error);
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: "There was a problem sending your message. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -58,13 +77,10 @@ export function Contact() {
           </p>
         </div>
         <div className="mx-auto mt-12 max-w-xl">
-          <div className="rounded-lg bg-card shadow-lg transition-all duration-300 hover:shadow-2xl transform hover:-translate-y-1">
+          <div className="rounded-lg shadow-lg transition-all duration-300 hover:shadow-2xl bg-card/50 backdrop-blur-sm transform-gpu hover:-translate-y-2 [transform-style:preserve-3d] hover:[transform:rotateX(10deg)_translateY(-0.5rem)]">
             <Card className="border-0 shadow-none bg-transparent">
               <CardHeader>
                 <CardTitle>Contact Me</CardTitle>
-                <CardDescription>
-                  Fill out the form below and I'll get back to you as soon as possible.
-                </CardDescription>
               </CardHeader>
               <CardContent>
                 <Form {...form}>
@@ -108,8 +124,13 @@ export function Contact() {
                         </FormItem>
                       )}
                     />
-                    <Button type="submit" className="w-full transition-all duration-300 hover:shadow-lg hover:scale-105">
-                      <Send className="mr-2 h-4 w-4" /> Send Message
+                    <Button type="submit" className="w-full transition-all duration-300 hover:shadow-lg hover:scale-105" disabled={isSubmitting}>
+                      {isSubmitting ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Send className="mr-2 h-4 w-4" />
+                      )}
+                      Send Message
                     </Button>
                   </form>
                 </Form>
