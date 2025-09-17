@@ -10,13 +10,13 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const ContactFormInputSchema = z.object({
-  name: z.string().describe('The name of the person sending the message.'),
-  email: z.string().email().describe('The email address of the sender.'),
-  message: z.string().describe('The content of the message.'),
-});
-
-export type ContactFormInput = z.infer<typeof ContactFormInputSchema>;
+// The input schema is now defined in the component using the form.
+// We still need the type here.
+export type ContactFormInput = {
+  name: string;
+  email: string;
+  message: string;
+};
 
 // This is an exported wrapper function that can be called from server components.
 export async function sendContactEmail(input: ContactFormInput): Promise<{ success: boolean }> {
@@ -29,12 +29,16 @@ const sendEmailTool = ai.defineTool(
   {
     name: 'sendEmailTool',
     description: 'Sends an email. This is a placeholder and does not actually send an email.',
-    inputSchema: ContactFormInputSchema,
+    inputSchema: z.object({
+      name: z.string().describe('The name of the person sending the message.'),
+      email: z.string().email().describe('The email address of the sender.'),
+      message: z.string().describe('The content of the message.'),
+    }),
     outputSchema: z.object({ success: z.boolean() }),
   },
   async (input) => {
-    console.log('Simulating email sending...');
-    console.log('Recipient: aayush.patidar@example.com'); // Your email
+    console.log('Simulating email sending to portfolio owner...');
+    console.log('Recipient: aayushpatidar047@gmail.com');
     console.log('From:', input.name, `<${input.email}>`);
     console.log('Message:', input.message);
     
@@ -43,7 +47,7 @@ const sendEmailTool = ai.defineTool(
     // const transporter = nodemailer.createTransport({ ... });
     // await transporter.sendMail({
     //   from: `"${input.name}" <your-sender-email@example.com>`,
-    //   to: "aayush.patidar@example.com",
+    //   to: "aayushpatidar047@gmail.com",
     //   subject: `New message from ${input.name} via portfolio`,
     //   text: input.message,
     //   replyTo: input.email
@@ -62,12 +66,16 @@ const sendEmailTool = ai.defineTool(
 const contactFormFlow = ai.defineFlow(
   {
     name: 'contactFormFlow',
-    inputSchema: ContactFormInputSchema,
+    inputSchema: z.object({
+        name: z.string(),
+        email: z.string().email(),
+        message: z.string(),
+    }),
     outputSchema: z.object({ success: z.boolean() }),
   },
   async (input) => {
     const { output } = await ai.generate({
-        prompt: `The user ${input.name} has sent a message. Use the sendEmailTool to process it.`,
+        prompt: `The user ${input.name} with email ${input.email} has sent a message. Use the sendEmailTool to process it. The message is: ${input.message}`,
         tools: [sendEmailTool],
         model: 'googleai/gemini-2.5-flash',
     });
