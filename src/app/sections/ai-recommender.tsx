@@ -88,7 +88,7 @@ export function AiRecommender() {
               <CardContent>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-lg font-semibold" style={{color: 'hsl(210, 22%, 29%)'}}>
+                    <h3 className="text-lg font-semibold">
                       {recommendation.recommendation}
                     </h3>
                   </div>
