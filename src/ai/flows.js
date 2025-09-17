@@ -7,8 +7,8 @@
  * - sendContactEmail: A flow for handling contact form submissions.
  */
 
-const { ai } = require('@/ai/genkit');
-const { z } = require('genkit');
+import { ai } from '@/ai/genkit.js';
+import { z } from 'genkit';
 
 // 1. Project Recommendation Flow
 //----------------------------------------------------------------
@@ -52,10 +52,9 @@ const projectRecommendationFlow = ai.defineFlow(
 );
 
 // Exported wrapper function for the component
-async function generateProjectRecommendation(input) {
+export async function generateProjectRecommendation(input) {
   return projectRecommendationFlow(input);
 }
-exports.generateProjectRecommendation = generateProjectRecommendation;
 
 
 // 2. Contact Form Email Flow
@@ -112,7 +111,6 @@ const contactFormFlow = ai.defineFlow(
 );
 
 // Exported wrapper function for the component
-async function sendContactEmail(input) {
+export async function sendContactEmail(input) {
   return contactFormFlow(input);
 }
-exports.sendContactEmail = sendContactEmail;

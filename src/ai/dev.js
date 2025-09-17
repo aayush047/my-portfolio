@@ -1,4 +1,4 @@
-const { config } = require('dotenv');
+import { config } from 'dotenv';
 config();
 
-require('./flows.js');
+import './flows.js';
