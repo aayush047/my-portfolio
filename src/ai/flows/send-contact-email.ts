@@ -74,13 +74,15 @@ const contactFormFlow = ai.defineFlow(
     outputSchema: z.object({ success: z.boolean() }),
   },
   async (input) => {
-    const { output } = await ai.generate({
+    const {candidates} = await ai.generate({
         prompt: `The user ${input.name} with email ${input.email} has sent a message. Use the sendEmailTool to process it. The message is: ${input.message}`,
         tools: [sendEmailTool],
         model: 'googleai/gemini-2.5-flash',
     });
 
-    if (output) {
+    const toolOutput = candidates[0].message.toolRequest?.tool?.output;
+
+    if (toolOutput) {
       return { success: true };
     }
     
