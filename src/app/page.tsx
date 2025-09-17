@@ -7,6 +7,7 @@ import { Testimonials } from "@/app/sections/testimonials";
 import { Blog } from "@/app/sections/blog";
 import { Contact } from "@/app/sections/contact";
 import { AiRecommender } from "@/app/sections/ai-recommender";
+import { Separator } from "@/components/ui/separator";
 
 export default function Home() {
   return (
@@ -19,6 +20,7 @@ export default function Home() {
         <AiRecommender />
         <Testimonials />
         <Blog />
+        <Separator />
         <Contact />
       </main>
       <Footer />

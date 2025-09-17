@@ -39,7 +39,7 @@ export function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
           <AayushLogo className="h-8 w-8 text-primary" />
-          <span className="font-headline text-lg font-bold" style={{color: 'hsl(210, 22%, 29%)'}}>Aayush Patidar</span>
+          <span className="font-headline text-lg font-bold text-foreground">Aayush Patidar</span>
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
           {navLinks.map((link) => (
